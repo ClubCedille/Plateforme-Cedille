@@ -40,11 +40,20 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r scripts/requirements.txt
 
+      - name: Mint GitHub App token for k8s-shared
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.GH_APP_ID || '673366' }}
+          private-key: ${{ secrets.GH_APP_PEM }}
+          owner: ClubCedille
+          repositories: k8s-shared
+
       - name: Check out k8s-shared
         uses: actions/checkout@v4
         with:
           repository: ClubCedille/k8s-shared
-          token: ${{ secrets.K8S_SHARED_TOKEN }}
+          token: ${{ steps.app-token.outputs.token }}
           path: k8s-shared
 
       - name: Render club configuration
@@ -54,7 +63,7 @@ jobs:
         uses: peter-evans/create-pull-request@v5
         with:
           path: k8s-shared
-          token: ${{ secrets.K8S_SHARED_TOKEN }}
+          token: ${{ steps.app-token.outputs.token }}
           branch: chore/render-club-configs
           delete-branch: true
           title: "chore(clubs): render club configuration from Plateforme-Cedille"
