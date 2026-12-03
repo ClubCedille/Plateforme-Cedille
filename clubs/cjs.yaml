@@ -1,6 +1,6 @@
 name: cjs
 nextcloud:
-  quota: 1000
+  quota: 0
   external_sites: []
 authentik:
   extra_groups: []
