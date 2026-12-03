@@ -1,6 +1,6 @@
 name: integrale
 nextcloud:
-  quota: 1000
+  quota: 200
   external_sites: []
 authentik:
   extra_groups: []
