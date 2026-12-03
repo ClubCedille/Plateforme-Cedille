@@ -1,4 +1,4 @@
-name: canoe
+name: integrale
 nextcloud:
   quota: 1000
   external_sites: []
