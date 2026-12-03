@@ -1,0 +1,10 @@
+name: integrale
+nextcloud:
+  quota: 200
+  external_sites: []
+authentik:
+  extra_groups: []
+forgejo:
+  groups: {}
+matomo:
+  access: {}
