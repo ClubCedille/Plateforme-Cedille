@@ -468,3 +468,22 @@ module "mike-1703" {
   cluster_role = "Operator"
   cluster_repo = var.platform_repo
 }
+
+module "willywillz13" {
+  source          = "./modules/user"
+  github_email    = "wilkenspiard13@gmail.com"
+  github_username = "willywillz13"
+  github_role     = "member"
+  teams = [
+    { teamName = "members", teamRole = "member" },
+    
+    
+    
+  ]
+  cluster_name = var.cluster_name
+  cluster_role = "Reader"
+  
+  kubernetes_groups = ["cedille-reader"]
+  
+  cluster_repo = var.platform_repo
+}
