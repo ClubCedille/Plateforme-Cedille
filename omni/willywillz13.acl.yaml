@@ -1,0 +1,24 @@
+# MANAGED BY TERRAFORM; DO NOT MODIFY
+"spec":
+  "rules":
+  - "clusters":
+    - "k8s-shared"
+    "kubernetes":
+      "impersonate":
+        "groups":
+        - "cedille-reader"
+    "role": "Reader"
+    "users":
+    - "wilkenspiard13@gmail.com"
+  "tests":
+  - "cluster":
+      "name": "k8s-shared"
+    "expected":
+      "kubernetes":
+        "impersonate":
+          "groups":
+          - "cedille-reader"
+      "role": "Reader"
+    "name": "willywillz13 maps to expected Kubernetes groups on k8s-shared"
+    "user":
+      "name": "wilkenspiard13@gmail.com"
