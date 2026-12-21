@@ -476,14 +476,14 @@ module "willywillz13" {
   github_role     = "member"
   teams = [
     { teamName = "members", teamRole = "member" },
-    
-    
-    
+
+
+
   ]
   cluster_name = var.cluster_name
   cluster_role = "Reader"
-  
+
   kubernetes_groups = ["cedille-reader"]
-  
+
   cluster_repo = var.platform_repo
 }

@@ -2,6 +2,34 @@
 
 Code Terraform pour configurer GitHub, Omni et plus...
 
+## Déploiements sur main
+
+Les PR OpenTofu vérifient le format et la configuration sans accéder à
+l'état distant. Vérifier les changements de droits dans la PR. Une fusion
+qui modifie `terraform/` déclenche le plan et son application sur le même
+runner. Aucun plan n'est publié. Une modification des fichiers
+`omni/*.acl.yaml` déclenche la synchronisation des permissions.
+
+Restreindre les environnements GitHub suivants à la branche `main` et
+retirer les copies des secrets accessibles aux PR. Vérifier également les
+secrets d'organisation hérités par le dépôt.
+
+| Environnement | Configuration |
+| --- | --- |
+| `opentofu-production` | `GH_APP_PEM` et `KUBECONFIG` ou, pour générer le kubeconfig, `OMNI_SERVICE_ACCOUNT_KEY` et la variable `OMNI_ENDPOINT` |
+| `omni-production` | `OMNI_SERVICE_ACCOUNT_KEY` et la variable `OMNI_ENDPOINT` |
+| `club-render-production` | `GH_APP_PEM` pour générer la PR des clubs dans `k8s-shared` |
+
+Utiliser des identités distinctes avec les droits nécessaires à chaque
+traitement. Les variables `GH_APP_ID` et `GH_INSTALL_ID` remplacent les
+identifiants par défaut du workflow OpenTofu. Le rendu des clubs utilise
+`GH_APP_ID`.
+
+Sur `main`, le lancement manuel d'OpenTofu ou d'Omni vérifie par défaut
+le plan ou les règles fusionnées. Cocher `apply` uniquement pour appliquer
+les changements en attente. Après une pause, contrôler les règles générées
+avant de relancer explicitement la synchronisation Omni.
+
 ## Configuration des clubs
 
 Les définitions des clubs et leurs accès transverses (Nextcloud, Authentik,
