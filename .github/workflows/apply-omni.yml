@@ -1,19 +1,55 @@
 name: Apply omni config files
+
 on:
   push:
-    branches: [ main ]
+    branches: [main]
+    paths:
+      - "omni/*.acl.yaml"
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply the merged ACLs to Omni
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
   apply:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment: omni-production
+    concurrency:
+      group: omni-acls
+      cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
-      - run: |
-          curl -L -o omnictl https://cedille.na-west-1.omni.siderolabs.io/api/omnictl/omnictl-linux-amd64
-          chmod +x omnictl
-      - run: |
-              yq eval-all '. as $item ireduce ({}; . *+ $item )' omni/*.acl.yaml > omni-acl.yaml
-              ./omnictl apply -f omni-acl.yaml
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Merge and check ACLs
+        shell: bash
+        run: |
+          set -euo pipefail
+          exec >/dev/null 2>&1
+          umask 077
+          yq eval-all '. as $item ireduce ({}; . *+ $item )' omni/*.acl.yaml > "$RUNNER_TEMP/omni-acl.yaml"
+          yq -e '.spec.rules | length > 0' "$RUNNER_TEMP/omni-acl.yaml" >/dev/null
+      - name: Apply the current ACLs
+        if: github.event_name == 'push' || inputs.apply
+        shell: bash
         env:
-          OMNI_ENDPOINT: ${{vars.OMNI_ENDPOINT}}
-          OMNI_SERVICE_ACCOUNT_KEY: ${{secrets.OMNI_SERVICE_ACCOUNT_KEY}}
+          OMNI_ENDPOINT: ${{ vars.OMNI_ENDPOINT }}
+          OMNI_SERVICE_ACCOUNT_KEY: ${{ secrets.OMNI_SERVICE_ACCOUNT_KEY }}
+        run: |
+          set -euo pipefail
+          exec >/dev/null 2>&1
+          [[ "$OMNI_ENDPOINT" == https://* && -n "$OMNI_SERVICE_ACCOUNT_KEY" ]]
+          curl --proto '=https' --proto-redir '=https' -fsSL "${OMNI_ENDPOINT%/}/api/omnictl/omnictl-linux-amd64" -o "$RUNNER_TEMP/omnictl"
+          chmod 700 "$RUNNER_TEMP/omnictl"
+          git fetch --no-tags --depth=1 origin refs/heads/main
+          git diff --quiet "$GITHUB_SHA" FETCH_HEAD -- omni .github/workflows/apply-omni.yml
+          "$RUNNER_TEMP/omnictl" apply -f "$RUNNER_TEMP/omni-acl.yaml"
+      - name: Remove temporary files
+        if: always()
+        run: rm -f -- "$RUNNER_TEMP/omni-acl.yaml" "$RUNNER_TEMP/omnictl"
