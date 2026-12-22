@@ -7,7 +7,7 @@ jobs:
   apply:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: |
           curl -L -o omnictl https://cedille.na-west-1.omni.siderolabs.io/api/omnictl/omnictl-linux-amd64
           chmod +x omnictl
