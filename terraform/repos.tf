@@ -10,10 +10,13 @@ locals {
 }
 
 resource "github_repository" "k8s_repos" {
-  for_each    = toset(local.clusters_repos)
-  name        = "k8s-${each.key}"
-  description = "Cluster Kubernetes: ${each.key}"
-  visibility  = "public"
+  for_each = toset(local.clusters_repos)
+
+  name                   = "k8s-${each.key}"
+  description            = "Cluster Kubernetes: ${each.key}"
+  visibility             = "public"
+  delete_branch_on_merge = true
+
   template {
     owner      = "ClubCedille"
     repository = "k8s-template"
