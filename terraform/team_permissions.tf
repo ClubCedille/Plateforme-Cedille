@@ -22,13 +22,6 @@ locals {
 
   excluded_repositories = toset(concat(
     [for name in local.clusters_repos : "k8s-${name}"],
-    # Repositories being removed from Terraform. Keep them excluded while the
-    # removal is applied so no team permissions are created for them.
-    [
-      "acets.etsmtl.ca",
-      "demo-ets.omni.cedille.club",
-      "aeroets.etsmtl.ca",
-    ],
   ))
 
   organization_repositories = toset([
